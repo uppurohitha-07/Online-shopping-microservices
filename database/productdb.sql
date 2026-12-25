@@ -1,0 +1,10 @@
+CREATE DATABASE IF NOT EXISTS productdb;
+USE productdb;
+
+CREATE TABLE IF NOT EXISTS products (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    description VARCHAR(1000),
+    price DECIMAL(12,2) NOT NULL,
+    quantity INT NOT NULL
+);

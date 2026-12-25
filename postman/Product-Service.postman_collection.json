@@ -1,0 +1,39 @@
+{
+  "info": {
+    "name": "Online Shopping - Product Service",
+    "description": "CRUD requests for Product Service running at http://localhost:8081",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Create product",
+      "request": {
+        "method": "POST",
+        "header": [{"key":"Content-Type","value":"application/json"}],
+        "body": {"mode":"raw","raw":"{\n  \"name\": \"Wireless Mouse\",\n  \"description\": \"Bluetooth mouse\",\n  \"price\": 599.00,\n  \"quantity\": 25\n}"},
+        "url": {"raw":"http://localhost:8081/api/products","protocol":"http","host":["localhost"],"port":"8081","path":["api","products"]}
+      }
+    },
+    {
+      "name": "List products",
+      "request": {"method":"GET","url":{"raw":"http://localhost:8081/api/products","protocol":"http","host":["localhost"],"port":"8081","path":["api","products"]}}
+    },
+    {
+      "name": "Get product by ID",
+      "request": {"method":"GET","url":{"raw":"http://localhost:8081/api/products/1","protocol":"http","host":["localhost"],"port":"8081","path":["api","products","1"]}}
+    },
+    {
+      "name": "Update product",
+      "request": {
+        "method":"PUT",
+        "header":[{"key":"Content-Type","value":"application/json"}],
+        "body":{"mode":"raw","raw":"{\n  \"name\": \"Wireless Mouse Updated\",\n  \"description\": \"Bluetooth mouse\",\n  \"price\": 649.00,\n  \"quantity\": 20\n}"},
+        "url":{"raw":"http://localhost:8081/api/products/1","protocol":"http","host":["localhost"],"port":"8081","path":["api","products","1"]}
+      }
+    },
+    {
+      "name": "Delete product",
+      "request": {"method":"DELETE","url":{"raw":"http://localhost:8081/api/products/1","protocol":"http","host":["localhost"],"port":"8081","path":["api","products","1"]}}
+    }
+  ]
+}

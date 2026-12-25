@@ -1,7 +1,61 @@
-# Online Shopping Microservices
+# Online Shopping Application using Spring Boot Microservices
 
-Java 21, Spring Boot 3, Spring Cloud, MySQL 8 and Maven.
+A learning/demo project built with Java 21, Spring Boot 3.4.1, Spring Cloud 2024.0.0, MySQL 8 and Maven.
 
-Services planned: Product, User, Order, Payment, Eureka Discovery Server and API Gateway.
+## Services and ports
 
-Project setup and implementation in progress.
+| Component | Port | Responsibility |
+|---|---:|---|
+| API Gateway | 8080 | Single entry point and routing |
+| Product Service | 8081 | Product CRUD |
+| User Service | 8082 | User registration and lookup |
+| Order Service | 8083 | Place and manage orders |
+| Payment Service | 8084 | Simulated payment records |
+| Eureka Discovery Server | 8761 | Service registration/discovery |
+| MySQL | 3306 | Separate database per service |
+
+## Repository structure
+
+- `product-service/` – product REST API
+- `user-service/` – user REST API
+- `order-service/` – order REST API
+- `payment-service/` – simulated payment REST API
+- `discovery-server/` – Eureka server
+- `api-gateway/` – Spring Cloud Gateway
+- `database/` – SQL database setup scripts
+- `postman/` – API request collection
+- `docs/` – setup and architecture documentation
+
+## Database setup
+
+Run `database/all-databases.sql` in MySQL, or let each service create its database using its JDBC URL. Set `DB_USERNAME` and `DB_PASSWORD` in the local terminal/environment. Do not commit real credentials.
+
+## Run locally
+
+Open each service folder in a separate terminal. Start in this order:
+
+1. MySQL Server
+2. `discovery-server`: `mvn spring-boot:run`
+3. `product-service`: `mvn spring-boot:run`
+4. `user-service`: `mvn spring-boot:run`
+5. `order-service`: `mvn spring-boot:run`
+6. `payment-service`: `mvn spring-boot:run`
+7. `api-gateway`: `mvn spring-boot:run`
+
+For every service using MySQL, set `DB_PASSWORD` in that terminal before starting it. Each application has its own `application.properties`.
+
+Eureka dashboard: http://localhost:8761  
+Gateway product endpoint: http://localhost:8080/api/products
+
+## REST endpoints
+
+- Products: `/api/products` (GET, POST), `/api/products/{id}` (GET, PUT, DELETE)
+- Users: `/api/users` (GET, POST), `/api/users/{id}` (GET, DELETE)
+- Orders: `/api/orders` (GET, POST), `/api/orders/{id}` (GET), `/api/orders/user/{userId}` (GET), `/api/orders/{id}/status?value=SHIPPED` (PUT)
+- Payments: `/api/payments` (GET, POST), `/api/payments/order/{orderId}` (GET)
+
+Payment is a simulated success response only. This is an academic demo, not a real payment integration. User password handling is also simplified for demonstration and must be replaced with secure password hashing and authentication before real use.
+
+## Current verification status
+
+Product Service has been built locally and its GET endpoint returned an empty JSON array (`[]`) with MySQL connected. The additional services and gateway have been committed as source code but still require local build and integration testing. Do not treat the full system as verified until all services start and their APIs are tested.

@@ -1,26 +1,44 @@
 # Local Setup
 
-## Requirements
+## Prerequisites
 - JDK 21
-- Maven (or use the Maven wrapper when added)
-- MySQL 8
-- Postman (for API testing)
+- Apache Maven 3.9+
+- MySQL Server 8
+- Optional: MySQL Workbench and Postman
 
-## Product Service
-1. Create the MySQL database by running `database/productdb.sql`.
-2. Set environment variables if your MySQL credentials differ:
-   - `DB_USERNAME` (defaults to `root`)
-   - `DB_PASSWORD` (defaults to blank)
-   - Optional `DB_URL`
-3. Open a terminal in the `product-service` directory.
-4. Run `mvn spring-boot:run`.
-5. The API listens at `http://localhost:8081`.
+## Database
+Run `database/all-databases.sql` in MySQL to create `productdb`, `userdb`, `orderdb`, and `paymentdb`. Alternatively, the JDBC URLs create databases if permitted by the MySQL account. Tables are created by JPA on service startup.
 
-## Product API
-- POST `/api/products` – create a product
-- GET `/api/products` – list products
-- GET `/api/products/{id}` – get one product
-- PUT `/api/products/{id}` – update a product
-- DELETE `/api/products/{id}` – delete a product
+## Environment variables
+For each business service terminal, set:
+- `$env:DB_USERNAME="root"`
+- `$env:DB_PASSWORD="your-local-mysql-password"`
 
-The Product Service source has been committed, but it has not yet been built or tested in this repository environment. The remaining microservices are planned work.
+For services using Eureka, the default URL is `http://localhost:8761/eureka`. Do not put personal passwords into GitHub files.
+
+## Start order
+Run each command in a separate VS Code terminal, from the named folder:
+1. `discovery-server` – `mvn spring-boot:run`
+2. `product-service` – `mvn spring-boot:run`
+3. `user-service` – `mvn spring-boot:run`
+4. `order-service` – `mvn spring-boot:run`
+5. `payment-service` – `mvn spring-boot:run`
+6. `api-gateway` – `mvn spring-boot:run`
+
+Open http://localhost:8761 to see Eureka. Gateway listens on port 8080.
+
+## API routes
+- `GET/POST http://localhost:8080/api/products`
+- `GET/POST http://localhost:8080/api/users`
+- `GET/POST http://localhost:8080/api/orders`
+- `GET/POST http://localhost:8080/api/payments`
+
+The gateway routes by path and service discovery. Direct service ports are also available (8081–8084).
+
+## Important demo limitations
+- Payment service records a simulated SUCCESS; it does not contact a payment provider.
+- User entity is a teaching example and does not implement secure password hashing/login. Do not use with real user credentials.
+- Order creation stores the supplied user ID, product ID, quantity and total amount; production systems must validate these against the other services and calculate prices server-side.
+
+## Testing
+Product Service was built and run locally, and `GET /api/products` returned `[]` with the database connected. Build and test each new service and gateway locally before presenting the full application as complete.

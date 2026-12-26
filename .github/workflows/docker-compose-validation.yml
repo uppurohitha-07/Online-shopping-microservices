@@ -26,3 +26,42 @@ jobs:
         env:
           MYSQL_ROOT_PASSWORD: validation-only-password
         run: docker compose build
+
+  integration-test:
+    runs-on: ubuntu-latest
+    needs: build-images
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start all services
+        env:
+          MYSQL_ROOT_PASSWORD: validation-only-password
+        run: docker compose up -d
+      - name: Wait for API Gateway and run Postman collection with Newman
+        env:
+          MYSQL_ROOT_PASSWORD: validation-only-password
+        run: |
+          for attempt in $(seq 1 90); do
+            if curl --silent --fail http://localhost:8080/api/products >/dev/null; then
+              echo "API Gateway is responding."
+              break
+            fi
+            if [ "$attempt" -eq 90 ]; then
+              echo "API Gateway did not become ready in time."
+              docker compose ps
+              docker compose logs --tail=100
+              exit 1
+            fi
+            sleep 5
+          done
+          npm install --global newman
+          newman run postman/Online-Shopping-Microservices.postman_collection.json --reporters cli
+      - name: Show service logs on failure
+        if: failure()
+        env:
+          MYSQL_ROOT_PASSWORD: validation-only-password
+        run: docker compose logs --tail=150
+      - name: Stop services and remove test volumes
+        if: always()
+        env:
+          MYSQL_ROOT_PASSWORD: validation-only-password
+        run: docker compose down --volumes --remove-orphans

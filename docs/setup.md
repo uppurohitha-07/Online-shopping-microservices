@@ -30,8 +30,10 @@ Open http://localhost:8761 to see Eureka. Gateway listens on port 8080.
 ## API routes
 - `GET/POST http://localhost:8080/api/products`
 - `GET/POST http://localhost:8080/api/users`
+- `GET/PUT/DELETE http://localhost:8080/api/users/{id}`
 - `GET/POST http://localhost:8080/api/orders`
 - `GET/POST http://localhost:8080/api/payments`
+- `GET http://localhost:8080/api/payments/{id}`
 
 The gateway routes by path and service discovery. Direct service ports are also available (8081–8084).
 
@@ -39,9 +41,11 @@ The gateway routes by path and service discovery. Direct service ports are also 
 Import `postman/Online-Shopping-Microservices.postman_collection.json` into Postman. Keep the default `baseUrl` as `http://localhost:8080`. For a linked demo flow, run:
 1. Products → Create product
 2. Users → Register user
-3. Orders → Place order
-4. Payments → Simulate payment
-5. Payments → Find payment by order ID
+3. Users → Update user (optional; run after Register user)
+4. Orders → Place order
+5. Payments → Simulate payment
+6. Payments → Find payment by order ID
+7. Payments → Get payment by ID
 
 The collection saves the created product, user, and order IDs automatically for the later requests. The list requests can be run at any time. Use a demo-only email and password; never use a real password.
 

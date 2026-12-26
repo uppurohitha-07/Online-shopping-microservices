@@ -2,14 +2,13 @@ package com.ecommerce.orderservice.entity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 @Entity @Table(name="orders")
 public class CustomerOrder {
  @Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Long id;
  @NotNull private Long userId; @NotNull private Long productId; @NotNull @Min(1) private Integer quantity;
- @NotNull private BigDecimal totalAmount;
+ private BigDecimal totalAmount;
  private String status="PLACED"; private LocalDateTime createdAt=LocalDateTime.now();
  public CustomerOrder(){}
  public Long getId(){return id;} public void setId(Long id){this.id=id;}

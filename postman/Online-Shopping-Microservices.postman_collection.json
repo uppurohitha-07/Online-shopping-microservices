@@ -119,6 +119,41 @@
             },
             "url": "{{baseUrl}}/api/users"
           }
+        },
+        {
+          "name": "Update user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('User updated', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "var data = pm.response.json();",
+                  "pm.test('Updated user keeps its ID', function () { pm.expect(String(data.id)).to.eql(String(pm.collectionVariables.get('userId'))); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Demo User\",\n  \"email\": \"updated-demo@example.com\",\n  \"password\": \"replace-for-local-demo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/users/{{userId}}"
+          }
         }
       ]
     },
@@ -234,6 +269,27 @@
               }
             }
           ]
+        },
+        {
+          "name": "Get payment by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Payment found by ID', function () { pm.expect(pm.response.code).to.eql(200); });",
+                  "var data = pm.response.json();",
+                  "pm.test('Payment ID matches saved ID', function () { pm.expect(String(data.id)).to.eql(String(pm.collectionVariables.get('paymentId'))); });",
+                  "pm.test('Payment status is SUCCESS', function () { pm.expect(data.status).to.eql('SUCCESS'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/payments/{{paymentId}}"
+          }
         }
       ]
     }

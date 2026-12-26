@@ -35,6 +35,16 @@ Open http://localhost:8761 to see Eureka. Gateway listens on port 8080.
 
 The gateway routes by path and service discovery. Direct service ports are also available (8081–8084).
 
+## Postman testing
+Import `postman/Online-Shopping-Microservices.postman_collection.json` into Postman. Keep the default `baseUrl` as `http://localhost:8080`. For a linked demo flow, run:
+1. Products → Create product
+2. Users → Register user
+3. Orders → Place order
+4. Payments → Simulate payment
+5. Payments → Find payment by order ID
+
+The collection saves the created product, user, and order IDs automatically for the later requests. The list requests can be run at any time. Use a demo-only email and password; never use a real password.
+
 ## Important demo limitations
 - Payment service records a simulated SUCCESS; it does not contact a payment provider.
 - User entity is a teaching example and does not implement secure password hashing/login. Do not use with real user credentials.
@@ -43,7 +53,8 @@ The gateway routes by path and service discovery. Direct service ports are also 
 ## Verification status (26 Dec 2026)
 
 - All six applications were built successfully with Java 21 and started locally.
-- Eureka showed Product, User, Order, and Payment services registered.
-- The four API Gateway GET endpoints returned successful responses.
-- Product creation through the gateway succeeded, and the created product was retrieved afterward.
-- User registration, order placement, payment simulation, full Postman collection execution, and Docker startup still require verification.
+- Eureka showed Product, User, Order, and Payment services registered along with the API Gateway.
+- Product and User endpoints were tested successfully through the API Gateway.
+- An order was placed successfully through the gateway and returned status `PLACED`.
+- A simulated payment was created successfully through the gateway and returned status `SUCCESS`.
+- The complete Postman collection and Docker Compose startup still require local verification.

@@ -42,3 +42,11 @@ The gateway routes by path and service discovery. Direct service ports are also 
 
 ## Testing
 Product Service was built and run locally, and `GET /api/products` returned `[]` with the database connected. Build and test each new service and gateway locally before presenting the full application as complete.
+
+## Verification status (26 Dec 2026)
+
+- All six applications were built successfully with Java 21 and started locally.
+- Eureka showed Product, User, Order, and Payment services registered.
+- The four API Gateway GET endpoints returned successful responses.
+- Product creation through the gateway succeeded, and the created product was retrieved afterward.
+- User registration, order placement, payment simulation, full Postman collection execution, and Docker startup still require verification.

@@ -59,7 +59,10 @@ Payment is a simulated success response only. This is an academic demo, not a re
 ## Verification status (26 Dec 2026)
 
 - All six applications were built successfully with Java 21 and started locally.
-- Eureka showed Product, User, Order, and Payment services registered.
+- Eureka showed the API Gateway plus Product, User, Order, and Payment services registered.
 - The four API Gateway GET endpoints returned successful responses.
 - Product creation through the gateway succeeded, and the created product was retrieved afterward.
-- User registration, order placement, payment simulation, full Postman collection execution, and Docker startup still require verification.
+- User registration through the gateway succeeded, and the user list returned the created user.
+- Order placement through the gateway succeeded with status `PLACED`; the order list returned the created order.
+- Simulated payment through the gateway succeeded with status `SUCCESS`; payment lookup by order ID returned the payment record.
+- Postman collection execution and Docker startup still require local verification.

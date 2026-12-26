@@ -40,9 +40,6 @@ The gateway routes by path and service discovery. Direct service ports are also 
 - User entity is a teaching example and does not implement secure password hashing/login. Do not use with real user credentials.
 - Order creation stores the supplied user ID, product ID, quantity and total amount; production systems must validate these against the other services and calculate prices server-side.
 
-## Testing
-Product Service was built and run locally, and `GET /api/products` returned `[]` with the database connected. Build and test each new service and gateway locally before presenting the full application as complete.
-
 ## Verification status (26 Dec 2026)
 
 - All six applications were built successfully with Java 21 and started locally.

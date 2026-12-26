@@ -56,6 +56,10 @@ Gateway product endpoint: http://localhost:8080/api/products
 
 Payment is a simulated success response only. This is an academic demo, not a real payment integration. User password handling is also simplified for demonstration and must be replaced with secure password hashing and authentication before real use.
 
-## Current verification status
+## Verification status (26 Dec 2026)
 
-Product Service has been built locally and its GET endpoint returned an empty JSON array (`[]`) with MySQL connected. The additional services and gateway have been committed as source code but still require local build and integration testing. Do not treat the full system as verified until all services start and their APIs are tested.
+- All six applications were built successfully with Java 21 and started locally.
+- Eureka showed Product, User, Order, and Payment services registered.
+- The four API Gateway GET endpoints returned successful responses.
+- Product creation through the gateway succeeded, and the created product was retrieved afterward.
+- User registration, order placement, payment simulation, full Postman collection execution, and Docker startup still require verification.

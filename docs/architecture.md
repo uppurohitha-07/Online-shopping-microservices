@@ -1,11 +1,44 @@
 # Microservices Architecture
 
-    Client -> API Gateway -> Product, User, Order and Payment services
-    Product Service -> productdb
-    User Service -> userdb
-    Order Service -> orderdb
-    Payment Service -> paymentdb
-    All services register with Eureka Discovery Server.
+## System architecture diagram
+
+```mermaid
+flowchart TB
+    C[Client / Postman] --> G[API Gateway :8080]
+
+    G --> PS[Product Service :8081]
+    G --> US[User Service :8082]
+    G --> OS[Order Service :8083]
+    G --> PAS[Payment Service :8084]
+
+    E[Eureka Discovery Server :8761]
+    PS -. registers .-> E
+    US -. registers .-> E
+    OS -. registers .-> E
+    PAS -. registers .-> E
+    G -. service discovery .-> E
+
+    PS --> PDB[(productdb)]
+    US --> UDB[(userdb)]
+    OS --> ODB[(orderdb)]
+    PAS --> PAYDB[(paymentdb)]
+
+    OS -->|OpenFeign user validation| US
+    OS -->|OpenFeign product validation| PS
+    OS -->|OrderPlacedEvent| R[(RabbitMQ)]
+    R -->|payment.order-placed.queue| PAS
+```
+
+## Services and responsibilities
+
+- **API Gateway (8080):** Single client entry point and routes requests to the business services.
+- **Product Service (8081):** Product create, read, update and delete operations.
+- **User Service (8082):** User registration and lookup.
+- **Order Service (8083):** Validates users and products, calculates order amount, saves orders and publishes order events.
+- **Payment Service (8084):** Provides simulated payment operations and consumes informational order events.
+- **Eureka Discovery Server (8761):** Registry used by services for discovery.
+- **MySQL:** Each business service connects to its own database.
+- **RabbitMQ:** Carries order-placed events asynchronously from Order Service to Payment Service.
 
 Order Service uses Eureka-backed OpenFeign clients to validate users and products. Resilience4j circuit breakers protect both downstream calls. The configured sliding window is five calls, minimum calls is three, failure threshold is 50%, and open-state wait duration is ten seconds. If a downstream validation call fails or its circuit is open, order placement returns HTTP 503 rather than proceeding with unverified data.
 

@@ -16,6 +16,8 @@ The following GET requests were sent using the Postman Lightweight API Client an
 | List payments | `GET /api/payments` | Payment list | Payment ID 1, status `SUCCESS` returned |
 | Find payment by order | `GET /api/payments/order/1` | Payment for order 1 | Payment record with status `SUCCESS` returned |
 
+The repository now also includes User update (`PUT /api/users/{id}`) and Payment lookup by ID (`GET /api/payments/{id}`). Their automated Postman checks are included in the updated collection; they are pending the latest GitHub Actions run and are not represented as manually verified here.
+
 ## Previously verified application flow
 
 The local application flow was also exercised through the API Gateway:

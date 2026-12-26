@@ -30,3 +30,8 @@ Each business service owns a separate database. The gateway routes REST requests
 - A simulated payment was created successfully through the gateway and returned status `SUCCESS`.
 - The imported Postman collection has not yet been executed end-to-end in Postman.
 - Docker Compose startup has not yet been verified locally.
+
+
+## Service-to-service communication
+
+Order Service uses Spring Cloud OpenFeign with Eureka-backed load balancing to call User Service (`GET /api/users/{id}`) and Product Service (`GET /api/products/{id}`) before saving an order. It rejects missing users/products and insufficient available quantity, and calculates `totalAmount` from the current product price multiplied by the requested quantity rather than trusting the client-supplied total. Databases remain separate; no service shares another service's JPA entities or repositories.

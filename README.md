@@ -43,6 +43,7 @@ Stop with docker compose down. Do not commit local credentials.
 - [Microservices architecture diagram and event flow](docs/architecture.md)
 - [Database schema documentation](docs/database-schema.md)
 - [Automated testing report and verification boundaries](docs/testing-report.md)
+- [Final demonstration and viva guide](docs/final-demonstration-and-viva-guide.md)
 
 ## Demo limitations
 

@@ -25,7 +25,20 @@ jobs:
       - name: Build application images
         env:
           MYSQL_ROOT_PASSWORD: validation-only-password
-        run: docker compose build
+        run: |
+          for attempt in 1 2 3; do
+            echo "Docker image build attempt $attempt of 3"
+            if docker compose --parallel 1 build; then
+              echo "All application images built successfully."
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Build failed; waiting 30 seconds before retrying (this can happen when Maven Central rate-limits downloads)."
+              sleep 30
+            fi
+          done
+          echo "Docker image build failed after 3 attempts."
+          exit 1
 
   integration-test:
     runs-on: ubuntu-latest

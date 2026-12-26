@@ -85,6 +85,22 @@ jobs:
             fi
             sleep 5
           done
+          echo "Waiting for API Gateway routes to reach Order and Payment services..."
+          for attempt in $(seq 1 30); do
+            orders_status="$(curl --silent --output /dev/null --write-out '%{http_code}' http://localhost:8080/api/orders || true)"
+            payments_status="$(curl --silent --output /dev/null --write-out '%{http_code}' http://localhost:8080/api/payments || true)"
+            if [ "$orders_status" = "200" ] && [ "$payments_status" = "200" ]; then
+              echo "Order and Payment routes are responding."
+              break
+            fi
+            if [ "$attempt" -eq 30 ]; then
+              echo "Order/Payment routes did not become ready (orders=$orders_status, payments=$payments_status)."
+              docker compose ps
+              docker compose logs --tail=100 api-gateway order-service payment-service
+              exit 1
+            fi
+            sleep 5
+          done
           npm install --global newman
           newman run postman/Online-Shopping-Microservices.postman_collection.json --reporters cli
           for attempt in $(seq 1 30); do

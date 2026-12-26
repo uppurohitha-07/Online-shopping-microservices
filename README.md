@@ -70,4 +70,5 @@ See [docs/testing-report.md](docs/testing-report.md) for the observed API checks
 - User registration through the gateway succeeded, and the user list returned the created user.
 - Order placement through the gateway succeeded with status `PLACED`; the order list returned the created order.
 - Simulated payment through the gateway succeeded with status `SUCCESS`; payment lookup by order ID returned the payment record.
-- Postman collection execution and Docker startup still require local verification.
+- GitHub Actions successfully validated the Docker Compose configuration and built all six application images on 26 December 2026.
+- Docker container startup on the local machine and full Postman Collection Runner execution have not been verified; the Postman Lightweight API Client was used for the observed manual requests.

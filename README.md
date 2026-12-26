@@ -50,9 +50,9 @@ Gateway product endpoint: http://localhost:8080/api/products
 ## REST endpoints
 
 - Products: `/api/products` (GET, POST), `/api/products/{id}` (GET, PUT, DELETE)
-- Users: `/api/users` (GET, POST), `/api/users/{id}` (GET, DELETE)
+- Users: `/api/users` (GET, POST), `/api/users/{id}` (GET, PUT, DELETE)
 - Orders: `/api/orders` (GET, POST), `/api/orders/{id}` (GET), `/api/orders/user/{userId}` (GET), `/api/orders/{id}/status?value=SHIPPED` (PUT)
-- Payments: `/api/payments` (GET, POST), `/api/payments/order/{orderId}` (GET)
+- Payments: `/api/payments` (GET, POST), `/api/payments/{id}` (GET), `/api/payments/order/{orderId}` (GET)
 
 Payment is a simulated success response only. This is an academic demo, not a real payment integration. User password handling is also simplified for demonstration and must be replaced with secure password hashing and authentication before real use.
 

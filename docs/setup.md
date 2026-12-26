@@ -4,60 +4,54 @@
 - JDK 21
 - Apache Maven 3.9+
 - MySQL Server 8
+- RabbitMQ 3.x, or Docker Desktop for the supplied Compose stack
 - Optional: MySQL Workbench and Postman
 
-## Database
-Run `database/all-databases.sql` in MySQL to create `productdb`, `userdb`, `orderdb`, and `paymentdb`. Alternatively, the JDBC URLs create databases if permitted by the MySQL account. Tables are created by JPA on service startup.
+## Recommended: run the full stack with Docker Compose
 
-## Environment variables
-For each business service terminal, set:
-- `$env:DB_USERNAME="root"`
-- `$env:DB_PASSWORD="your-local-mysql-password"`
+Create a local .env file in the repository root containing:
 
-For services using Eureka, the default URL is `http://localhost:8761/eureka`. Do not put personal passwords into GitHub files.
+    MYSQL_ROOT_PASSWORD=choose-a-local-password
 
-## Start order
-Run each command in a separate VS Code terminal, from the named folder:
-1. `discovery-server` – `mvn spring-boot:run`
-2. `product-service` – `mvn spring-boot:run`
-3. `user-service` – `mvn spring-boot:run`
-4. `order-service` – `mvn spring-boot:run`
-5. `payment-service` – `mvn spring-boot:run`
-6. `api-gateway` – `mvn spring-boot:run`
+Then run:
 
-Open http://localhost:8761 to see Eureka. Gateway listens on port 8080.
+    docker compose up --build -d
+    docker compose ps
 
-## API routes
-- `GET/POST http://localhost:8080/api/products`
-- `GET/POST http://localhost:8080/api/users`
-- `GET/PUT/DELETE http://localhost:8080/api/users/{id}`
-- `GET/POST http://localhost:8080/api/orders`
-- `GET/POST http://localhost:8080/api/payments`
-- `GET http://localhost:8080/api/payments/{id}`
+API Gateway: http://localhost:8080
+Eureka dashboard: http://localhost:8761
+RabbitMQ Management: http://localhost:15672 (demo defaults guest / guest)
 
-The gateway routes by path and service discovery. Direct service ports are also available (8081–8084). Order Service uses OpenFeign and Eureka load balancing to validate the user and product with their owning services before creating an order. The order total is calculated from the Product Service's current price and requested quantity.
+## Run services individually
 
-## Postman testing
-Import `postman/Online-Shopping-Microservices.postman_collection.json` into Postman. Keep the default `baseUrl` as `http://localhost:8080`. For a linked demo flow, run:
-1. Products → Create product
-2. Users → Register user
-3. Users → Update user (optional; run after Register user)
-4. Orders → Place order
-5. Payments → Simulate payment
-6. Payments → Find payment by order ID
-7. Payments → Get payment by ID
+Create productdb, userdb, orderdb and paymentdb by running database/all-databases.sql in MySQL. Start MySQL and RabbitMQ before the applications.
 
-The collection saves the created product, user, and order IDs automatically for later requests. Use a demo-only email and password; never use a real password.
+For each business service terminal, set DB_USERNAME, DB_PASSWORD. For Order and Payment services, also set RABBITMQ_HOST=localhost, RABBITMQ_PORT=5672, RABBITMQ_USERNAME=guest and RABBITMQ_PASSWORD=guest. Do not commit passwords to GitHub.
 
-## Important demo limitations
-- Payment service records a simulated SUCCESS; it does not contact a payment provider.
-- User entity is a teaching example and does not implement secure password hashing/login. Do not use with real user credentials.
-- Order Service validates the referenced user and product and calculates the amount using the Product Service price. It checks available quantity but does not reserve or decrement stock after order creation.
+Start the services in separate terminals:
+1. discovery-server: mvn spring-boot:run
+2. product-service: mvn spring-boot:run
+3. user-service: mvn spring-boot:run
+4. order-service: mvn spring-boot:run
+5. payment-service: mvn spring-boot:run
+6. api-gateway: mvn spring-boot:run
 
-## Automated verification status (26 Dec 2026)
+## Resilience4j
 
-The latest workflows on the current `main` commit completed successfully:
-- Maven Build run [51944342967](https://github.com/uppurohitha-07/Online-shopping-microservices/actions/runs/51944342967): all six service builds passed.
-- Docker Compose Validation run [51944343037](https://github.com/uppurohitha-07/Online-shopping-microservices/actions/runs/51944343037): Compose validation, all six image builds, and the Newman integration test passed.
+Order Service uses separate circuit breakers named userService and productService. The sliding window is five calls, minimum number of calls is three, failure-rate threshold is 50%, and open-state wait duration is ten seconds. If downstream validation fails or the circuit is open, order creation returns HTTP 503 instead of saving an order with unverified data. A dedicated automated fault-injection test is not included.
 
-These results verify the automated workflow in GitHub Actions. They do not mean Docker Compose was run locally on the user's computer.
+## Asynchronous messaging
+
+After an order is saved, Order Service publishes a JSON OrderPlacedEvent to RabbitMQ. Payment Service listens on the durable queue payment.order-placed.queue. To inspect consumption, run:
+
+    docker compose logs payment-service
+
+Look for the log message indicating that Payment Service received OrderPlacedEvent. This event is informational and does not initiate a payment; payments remain simulated through the Payment REST API.
+
+## API and Postman
+
+Gateway routes include GET/POST /api/products, GET/POST /api/users, GET/POST /api/orders and GET/POST /api/payments. Import postman/Online-Shopping-Microservices.postman_collection.json and use base URL http://localhost:8080. Use demo-only credentials.
+
+## Demo limitations
+
+Payment is simulated and no real provider is connected. User password handling is simplified and not production-safe. Order Service checks available quantity but does not reserve or decrement stock. RabbitMQ events are informational; an outbox/retry strategy is not included.

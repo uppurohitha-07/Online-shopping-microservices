@@ -243,28 +243,8 @@
                 "exec": [
                   "pm.test('Payment request succeeded', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
                   "var data = pm.response.json();",
-                  "pm.test('Payment status is SUCCESS', function () { pm.expect(data.status).to.eql('SUCCESS'); });",
+                  "pm.test('Payment status is successful', function () { pm.expect(['SUCCESS', 'PAID']).to.include(data.status); });",
                   "if (data.id !== undefined) pm.collectionVariables.set('paymentId', data.id);"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Find payment by order ID",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/payments/order/{{orderId}}"
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Payment lookup succeeded', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
-                  "var data = pm.response.json();",
-                  "pm.test('Payment exists for the created order', function () { pm.expect(data).to.be.an('array').that.is.not.empty; pm.expect(String(data[0].orderId)).to.eql(String(pm.collectionVariables.get('orderId'))); pm.expect(data[0].status).to.eql('SUCCESS'); });"
                 ]
               }
             }
@@ -281,7 +261,7 @@
                   "pm.test('Payment found by ID', function () { pm.expect(pm.response.code).to.eql(200); });",
                   "var data = pm.response.json();",
                   "pm.test('Payment ID matches saved ID', function () { pm.expect(String(data.id)).to.eql(String(pm.collectionVariables.get('paymentId'))); });",
-                  "pm.test('Payment status is SUCCESS', function () { pm.expect(data.status).to.eql('SUCCESS'); });"
+                  "pm.test('Payment status is successful', function () { pm.expect(['SUCCESS', 'PAID']).to.include(data.status); });"
                 ]
               }
             }

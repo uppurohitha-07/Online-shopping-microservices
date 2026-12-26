@@ -32,6 +32,10 @@ The repository folder `project-screenshots/` contains the application screenshot
 
 - `10-Postman-Payment-Testing.png`
 
+## Automated Docker validation
+
+GitHub Actions run 51941344120 completed successfully on 26 December 2026. The `docker compose config --quiet` validation passed, and `docker compose build` completed successfully for the six application images. This is a remote image-build check; it does not establish that the containers were started and exercised on the user's local machine.
+
 ## Verification boundaries
 
 - The requests listed above were sent individually in the Postman Lightweight API Client.

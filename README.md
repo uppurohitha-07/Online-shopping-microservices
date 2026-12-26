@@ -39,7 +39,10 @@ Stop with docker compose down. Do not commit local credentials.
 
 ## Documentation
 
-See docs/setup.md for setup and demo steps, docs/architecture.md for the service/event design, and docs/testing-report.md for verification boundaries.
+- [Setup and run instructions](docs/setup.md)
+- [Microservices architecture diagram and event flow](docs/architecture.md)
+- [Database schema documentation](docs/database-schema.md)
+- [Automated testing report and verification boundaries](docs/testing-report.md)
 
 ## Demo limitations
 

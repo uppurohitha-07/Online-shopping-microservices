@@ -33,7 +33,7 @@ jobs:
               exit 0
             fi
             if [ "$attempt" -lt 3 ]; then
-              echo "Build failed; waiting 30 seconds before retrying (this can happen when Maven Central rate-limits downloads)."
+              echo "Build failed; waiting 30 seconds before retrying."
               sleep 30
             fi
           done
@@ -49,7 +49,7 @@ jobs:
         env:
           MYSQL_ROOT_PASSWORD: validation-only-password
         run: docker compose up -d
-      - name: Wait for API Gateway and run Postman collection with Newman
+      - name: Run Postman collection and verify asynchronous order event
         env:
           MYSQL_ROOT_PASSWORD: validation-only-password
         run: |
@@ -68,6 +68,16 @@ jobs:
           done
           npm install --global newman
           newman run postman/Online-Shopping-Microservices.postman_collection.json --reporters cli
+          for attempt in $(seq 1 30); do
+            if docker compose logs payment-service 2>&1 | grep -q "received asynchronous OrderPlacedEvent"; then
+              echo "Payment Service consumed the asynchronous order event."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Payment Service did not log receipt of the order event."
+          docker compose logs order-service payment-service
+          exit 1
       - name: Show service logs on failure
         if: failure()
         env:

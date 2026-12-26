@@ -35,7 +35,7 @@ Open http://localhost:8761 to see Eureka. Gateway listens on port 8080.
 - `GET/POST http://localhost:8080/api/payments`
 - `GET http://localhost:8080/api/payments/{id}`
 
-The gateway routes by path and service discovery. Direct service ports are also available (8081–8084).
+The gateway routes by path and service discovery. Direct service ports are also available (8081–8084). Order Service uses OpenFeign and Eureka load balancing to validate the user and product with their owning services before creating an order. The order total is calculated from the product service's current price and requested quantity.
 
 ## Postman testing
 Import `postman/Online-Shopping-Microservices.postman_collection.json` into Postman. Keep the default `baseUrl` as `http://localhost:8080`. For a linked demo flow, run:

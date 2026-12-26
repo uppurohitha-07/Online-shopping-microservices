@@ -9,7 +9,7 @@ A learning/demo project built with Java 21, Spring Boot 3.4.1, Spring Cloud 2024
 | API Gateway | 8080 | Single entry point and routing |
 | Product Service | 8081 | Product CRUD |
 | User Service | 8082 | User registration and lookup |
-| Order Service | 8083 | Place and manage orders |
+| Order Service | 8083 | Place orders after validating users/products through OpenFeign |
 | Payment Service | 8084 | Simulated payment records |
 | Eureka Discovery Server | 8761 | Service registration/discovery |
 | MySQL | 3306 | Separate database per service |

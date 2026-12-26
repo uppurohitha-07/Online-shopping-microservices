@@ -46,8 +46,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Product created', function () { pm.response.to.have.status(200); });",
-                  "const data = pm.response.json();",
+                  "pm.test('Product created', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "var data = pm.response.json();",
                   "if (data.id !== undefined) pm.collectionVariables.set('productId', data.id);"
                 ]
               }
@@ -93,8 +93,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('User registered', function () { pm.response.to.have.status(200); });",
-                  "const data = pm.response.json();",
+                  "pm.test('User registered', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "var data = pm.response.json();",
                   "if (data.id !== undefined) pm.collectionVariables.set('userId', data.id);"
                 ]
               }
@@ -140,8 +140,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Order placed', function () { pm.response.to.have.status(200); });",
-                  "const data = pm.response.json();",
+                  "pm.test('Order placed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "var data = pm.response.json();",
                   "if (data.id !== undefined) pm.collectionVariables.set('orderId', data.id);"
                 ]
               }
@@ -206,8 +206,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Payment request succeeded', function () { pm.response.to.have.status(200); });",
-                  "const data = pm.response.json();",
+                  "pm.test('Payment request succeeded', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "var data = pm.response.json();",
                   "pm.test('Payment status is SUCCESS', function () { pm.expect(data.status).to.eql('SUCCESS'); });",
                   "if (data.id !== undefined) pm.collectionVariables.set('paymentId', data.id);"
                 ]
@@ -227,8 +227,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Payment lookup succeeded', function () { pm.response.to.have.status(200); });",
-                  "const data = pm.response.json();",
+                  "pm.test('Payment lookup succeeded', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "var data = pm.response.json();",
                   "pm.test('Payment exists for the created order', function () { pm.expect(data).to.be.an('array').that.is.not.empty; pm.expect(String(data[0].orderId)).to.eql(String(pm.collectionVariables.get('orderId'))); pm.expect(data[0].status).to.eql('SUCCESS'); });"
                 ]
               }

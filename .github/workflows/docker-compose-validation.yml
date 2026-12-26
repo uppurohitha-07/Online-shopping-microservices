@@ -66,6 +66,25 @@ jobs:
             fi
             sleep 5
           done
+          echo "Waiting for all services to register with Eureka..."
+          for attempt in $(seq 1 60); do
+            registry="$(curl --silent --fail http://localhost:8761/eureka/apps || true)"
+            if echo "$registry" | grep -q 'PRODUCT-SERVICE' && \
+               echo "$registry" | grep -q 'USER-SERVICE' && \
+               echo "$registry" | grep -q 'ORDER-SERVICE' && \
+               echo "$registry" | grep -q 'PAYMENT-SERVICE' && \
+               echo "$registry" | grep -q 'API-GATEWAY'; then
+              echo "All five application services are registered."
+              break
+            fi
+            if [ "$attempt" -eq 60 ]; then
+              echo "Services did not all register with Eureka in time."
+              docker compose ps
+              docker compose logs discovery-server api-gateway product-service user-service order-service payment-service
+              exit 1
+            fi
+            sleep 5
+          done
           npm install --global newman
           newman run postman/Online-Shopping-Microservices.postman_collection.json --reporters cli
           for attempt in $(seq 1 30); do

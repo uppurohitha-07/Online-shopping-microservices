@@ -32,15 +32,25 @@ The repository folder `project-screenshots/` contains the application screenshot
 
 - `10-Postman-Payment-Testing.png`
 
-## Automated Docker validation
+## Automated Docker and integration validation
 
-GitHub Actions run 51941344120 completed successfully on 26 December 2026. The `docker compose config --quiet` validation passed, and `docker compose build` completed successfully for the six application images. This is a remote image-build check; it does not establish that the containers were started and exercised on the user's local machine.
+GitHub Actions run [51942826981](https://github.com/uppurohitha-07/Online-shopping-microservices/actions/runs/51942826981) completed successfully on 26 December 2026:
 
-## Verification boundaries
+- Docker Compose configuration validation passed.
+- All six application Docker images built successfully.
+- All services started in the CI environment.
+- The API Gateway became available.
+- The Postman collection ran through Newman and completed successfully.
+- CI cleanup completed successfully.
 
-- The requests listed above were sent individually in the Postman Lightweight API Client.
-- The full Postman collection has **not** been executed in the Collection Runner. The collection JSON is included under `postman/` for import into the full Postman application.
-- Docker Compose startup has **not** yet been verified on the local machine.
+This confirms the automated Docker-based integration workflow in GitHub Actions. It does not establish that Docker Compose was run locally on the user's machine.
+
+## Verification boundaries and limitations
+
+- The individual manual requests listed above were sent using the Postman Lightweight API Client.
+- The Postman collection was executed automatically in CI using Newman; this is separate from using Postman's graphical Collection Runner.
+- Docker Compose startup and integration were verified in GitHub Actions, not on the user's local machine.
 - Payment is simulated; no real payment provider is connected.
+- User password handling is simplified for this academic demonstration and is not suitable for production use.
 
 This report records observed checks only and does not claim that unperformed tests have passed.

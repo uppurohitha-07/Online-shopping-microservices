@@ -15,5 +15,6 @@ public class PaymentController {
    return repository.save(payment);
  }
  @GetMapping public List<Payment> all(){return repository.findAll();}
+ @GetMapping("/{id}") public Payment get(@PathVariable Long id){return repository.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Payment not found"));}
  @GetMapping("/order/{orderId}") public List<Payment> byOrder(@PathVariable Long orderId){return repository.findByOrderId(orderId);}
 }

@@ -3,55 +3,107 @@ services:
     image: mysql:8.0
     container_name: shopping-mysql
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change-me}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in your .env file}
     ports:
       - "3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
   discovery-server:
     build: ./discovery-server
-    ports: ["8761:8761"]
+    ports:
+      - "8761:8761"
+    restart: unless-stopped
+
   product-service:
     build: ./product-service
-    ports: ["8081:8081"]
+    ports:
+      - "8081:8081"
     environment:
       DB_URL: jdbc:mysql://mysql:3306/productdb?createDatabaseIfNotExist=true
       DB_USERNAME: root
-      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change-me}
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in your .env file}
       EUREKA_URL: http://discovery-server:8761/eureka
-    depends_on: [mysql, discovery-server]
+    depends_on:
+      mysql:
+        condition: service_healthy
+      discovery-server:
+        condition: service_started
+    restart: unless-stopped
+
   user-service:
     build: ./user-service
-    ports: ["8082:8082"]
+    ports:
+      - "8082:8082"
     environment:
       DB_URL: jdbc:mysql://mysql:3306/userdb?createDatabaseIfNotExist=true
       DB_USERNAME: root
-      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change-me}
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in your .env file}
       EUREKA_URL: http://discovery-server:8761/eureka
-    depends_on: [mysql, discovery-server]
+    depends_on:
+      mysql:
+        condition: service_healthy
+      discovery-server:
+        condition: service_started
+    restart: unless-stopped
+
   order-service:
     build: ./order-service
-    ports: ["8083:8083"]
+    ports:
+      - "8083:8083"
     environment:
       DB_URL: jdbc:mysql://mysql:3306/orderdb?createDatabaseIfNotExist=true
       DB_USERNAME: root
-      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change-me}
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in your .env file}
       EUREKA_URL: http://discovery-server:8761/eureka
-    depends_on: [mysql, discovery-server]
+    depends_on:
+      mysql:
+        condition: service_healthy
+      discovery-server:
+        condition: service_started
+    restart: unless-stopped
+
   payment-service:
     build: ./payment-service
-    ports: ["8084:8084"]
+    ports:
+      - "8084:8084"
     environment:
       DB_URL: jdbc:mysql://mysql:3306/paymentdb?createDatabaseIfNotExist=true
       DB_USERNAME: root
-      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change-me}
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in your .env file}
       EUREKA_URL: http://discovery-server:8761/eureka
-    depends_on: [mysql, discovery-server]
+    depends_on:
+      mysql:
+        condition: service_healthy
+      discovery-server:
+        condition: service_started
+    restart: unless-stopped
+
   api-gateway:
     build: ./api-gateway
-    ports: ["8080:8080"]
+    ports:
+      - "8080:8080"
     environment:
       EUREKA_URL: http://discovery-server:8761/eureka
-    depends_on: [discovery-server, product-service, user-service, order-service, payment-service]
+    depends_on:
+      discovery-server:
+        condition: service_started
+      product-service:
+        condition: service_started
+      user-service:
+        condition: service_started
+      order-service:
+        condition: service_started
+      payment-service:
+        condition: service_started
+    restart: unless-stopped
+
 volumes:
   mysql_data:

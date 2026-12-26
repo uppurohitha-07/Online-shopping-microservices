@@ -1,37 +1,25 @@
 # Microservices Architecture
 
-```mermaid
-flowchart TD
- Client[Browser / Postman] --> Gateway[API Gateway :8080]
- Gateway --> User[User Service :8082]
- Gateway --> Product[Product Service :8081]
- Gateway --> Order[Order Service :8083]
- Gateway --> Payment[Payment Service :8084]
- User --> UserDB[(userdb)]
- Product --> ProductDB[(productdb)]
- Order --> OrderDB[(orderdb)]
- Payment --> PaymentDB[(paymentdb)]
- Eureka[Eureka Discovery Server :8761]
- Gateway -. discovery .-> Eureka
- User -. register .-> Eureka
- Product -. register .-> Eureka
- Order -. register .-> Eureka
- Payment -. register .-> Eureka
-```
+    Client -> API Gateway -> Product, User, Order and Payment services
+    Product Service -> productdb
+    User Service -> userdb
+    Order Service -> orderdb
+    Payment Service -> paymentdb
+    All services register with Eureka Discovery Server.
 
-Each business service owns a separate database. The gateway routes REST requests to registered services. Payment is simulated for academic demonstration.
+Order Service uses Eureka-backed OpenFeign clients to validate users and products. Resilience4j circuit breakers protect both downstream calls. The configured sliding window is five calls, minimum calls is three, failure threshold is 50%, and open-state wait duration is ten seconds. If a downstream validation call fails or its circuit is open, order placement returns HTTP 503 rather than proceeding with unverified data.
 
-## Verification status (26 Dec 2026)
+## Asynchronous event flow
 
-- All six applications were built successfully with Java 21 and started locally.
-- Eureka showed the API Gateway plus Product, User, Order, and Payment services registered.
-- Product and User endpoints were tested successfully through the API Gateway.
-- An order was placed successfully through the gateway and returned status `PLACED`.
-- A simulated payment was created successfully through the gateway and returned status `SUCCESS`.
-- The imported Postman collection has not yet been executed end-to-end in Postman.
-- Docker Compose startup has not yet been verified locally.
+1. Order Service validates the user and product, calculates the amount, and saves the order.
+2. It publishes an OrderPlacedEvent to the durable direct exchange shopping.order.events with routing key order.placed.
+3. RabbitMQ routes the event to durable queue payment.order-placed.queue.
+4. Payment Service consumes the event asynchronously and writes a receipt to its application log.
 
+The event is informational; it does not initiate payment. Payment remains a separate simulated API operation. RabbitMQ is included in Docker Compose. If publishing fails, the order remains saved and the publisher logs the broker error. A transactional outbox and retry strategy are not included.
 
-## Service-to-service communication
+## Verification boundaries
 
-Order Service uses Spring Cloud OpenFeign with Eureka-backed load balancing to call User Service (`GET /api/users/{id}`) and Product Service (`GET /api/products/{id}`) before saving an order. It rejects missing users/products and insufficient available quantity, and calculates `totalAmount` from the current product price multiplied by the requested quantity rather than trusting the client-supplied total. Databases remain separate; no service shares another service's JPA entities or repositories.
+The Maven workflow compiles all six services. Docker Compose validation builds the images and runs the API integration collection. The CI workflow also checks Payment Service logs for receipt of the asynchronous event. Circuit-breaker configuration and fallback handling are implemented, but a dedicated automated fault-injection test is not included.
+
+Payment is simulated, no real provider is connected, and order placement does not reserve or decrement stock. User password handling is simplified for academic demonstration only.

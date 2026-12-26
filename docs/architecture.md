@@ -24,7 +24,9 @@ Each business service owns a separate database. The gateway routes REST requests
 ## Verification status (26 Dec 2026)
 
 - All six applications were built successfully with Java 21 and started locally.
-- Eureka showed Product, User, Order, and Payment services registered.
-- The four API Gateway GET endpoints returned successful responses.
-- Product creation through the gateway succeeded, and the created product was retrieved afterward.
-- User registration, order placement, payment simulation, full Postman collection execution, and Docker startup still require verification.
+- Eureka showed the API Gateway plus Product, User, Order, and Payment services registered.
+- Product and User endpoints were tested successfully through the API Gateway.
+- An order was placed successfully through the gateway and returned status `PLACED`.
+- A simulated payment was created successfully through the gateway and returned status `SUCCESS`.
+- The imported Postman collection has not yet been executed end-to-end in Postman.
+- Docker Compose startup has not yet been verified locally.

@@ -18,5 +18,12 @@ public class UserController {
   }
   @GetMapping public List<User> all(){return repository.findAll();}
   @GetMapping("/{id}") public User get(@PathVariable Long id){return repository.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"User not found"));}
+  @PutMapping("/{id}") public User update(@PathVariable Long id,@Valid @RequestBody User details){
+    User existing=repository.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"User not found"));
+    if(repository.existsByEmailAndIdNot(details.getEmail(),id)) throw new ResponseStatusException(HttpStatus.CONFLICT,"Email already registered");
+    existing.setName(details.getName()); existing.setEmail(details.getEmail());
+    if(details.getPassword()!=null && !details.getPassword().isBlank()) existing.setPassword(details.getPassword());
+    return repository.save(existing);
+  }
   @DeleteMapping("/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) public void delete(@PathVariable Long id){if(!repository.existsById(id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"User not found"); repository.deleteById(id);}
 }

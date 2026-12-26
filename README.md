@@ -56,6 +56,11 @@ Gateway product endpoint: http://localhost:8080/api/products
 
 Payment is a simulated success response only. This is an academic demo, not a real payment integration. User password handling is also simplified for demonstration and must be replaced with secure password hashing and authentication before real use.
 
+
+## Testing report
+
+See [docs/testing-report.md](docs/testing-report.md) for the observed API checks, evidence location, and remaining verification boundaries.
+
 ## Verification status (26 Dec 2026)
 
 - All six applications were built successfully with Java 21 and started locally.

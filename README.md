@@ -56,10 +56,9 @@ Gateway product endpoint: http://localhost:8080/api/products
 
 Payment is a simulated success response only. This is an academic demo, not a real payment integration. User password handling is also simplified for demonstration and must be replaced with secure password hashing and authentication before real use.
 
-
 ## Testing report
 
-See [docs/testing-report.md](docs/testing-report.md) for the observed API checks, evidence location, and remaining verification boundaries.
+See [docs/testing-report.md](docs/testing-report.md) for the observed API checks, automated test results, evidence location, and verification boundaries.
 
 ## Verification status (26 Dec 2026)
 
@@ -70,5 +69,6 @@ See [docs/testing-report.md](docs/testing-report.md) for the observed API checks
 - User registration through the gateway succeeded, and the user list returned the created user.
 - Order placement through the gateway succeeded with status `PLACED`; the order list returned the created order.
 - Simulated payment through the gateway succeeded with status `SUCCESS`; payment lookup by order ID returned the payment record.
-- GitHub Actions successfully validated the Docker Compose configuration and built all six application images on 26 December 2026.
-- Docker container startup on the local machine and full Postman Collection Runner execution have not been verified; the Postman Lightweight API Client was used for the observed manual requests.
+- GitHub Actions run 51942826981 successfully validated Docker Compose, built all six application images, started the services in CI, and ran the Postman collection with Newman successfully on 26 December 2026.
+- This CI result does not establish that Docker Compose was run locally on the user's machine.
+

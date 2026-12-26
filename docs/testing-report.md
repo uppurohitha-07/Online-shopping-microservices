@@ -47,6 +47,13 @@ GitHub Actions run [51942826981](https://github.com/uppurohitha-07/Online-shoppi
 
 This confirms the automated Docker-based integration workflow in GitHub Actions. It does not establish that Docker Compose was run locally on the user's machine.
 
+## Additional implementation added to the repository
+
+- User update endpoint: `PUT /api/users/{id}`.
+- Payment lookup by ID: `GET /api/payments/{id}`.
+- Order Service now uses OpenFeign with Eureka load balancing to verify the user and product exist, check available product quantity, and calculate the order total from the Product Service price.
+- The updated Postman collection includes user-update and payment-by-ID requests, and its order flow now exercises the inter-service checks. These changes are pending the latest GitHub Actions results and are not yet claimed as passed.
+
 ## Verification boundaries and limitations
 
 - The individual manual requests listed above were sent using the Postman Lightweight API Client.

@@ -1,6 +1,6 @@
 # Online Shopping Application using Spring Boot Microservices
 
-A learning/demo project built with Java 21, Spring Boot 3.4.1, Spring Cloud 2024.0.0, MySQL 8 and Maven.
+A learning/demo project built with Java 21, Spring Boot 3.4.1, Spring Cloud 2024.0.0, MySQL 8, RabbitMQ and Maven.
 
 ## Services and ports
 
@@ -9,66 +9,38 @@ A learning/demo project built with Java 21, Spring Boot 3.4.1, Spring Cloud 2024
 | API Gateway | 8080 | Single entry point and routing |
 | Product Service | 8081 | Product CRUD |
 | User Service | 8082 | User registration and lookup |
-| Order Service | 8083 | Place orders after validating users/products through OpenFeign |
-| Payment Service | 8084 | Simulated payment records |
+| Order Service | 8083 | Order validation, Resilience4j circuit breakers and order-event publishing |
+| Payment Service | 8084 | Simulated payment records and asynchronous order-event consumer |
 | Eureka Discovery Server | 8761 | Service registration/discovery |
-| MySQL | 3306 | Separate database per service |
+| MySQL | 3306 | Separate database per business service |
+| RabbitMQ | 5672 | Asynchronous order-event broker |
+| RabbitMQ Management | 15672 | Broker management UI |
 
-## Repository structure
+## Implemented stages
 
-- `product-service/` – product REST API
-- `user-service/` – user REST API
-- `order-service/` – order REST API
-- `payment-service/` – simulated payment REST API
-- `discovery-server/` – Eureka server
-- `api-gateway/` – Spring Cloud Gateway
-- `database/` – SQL database setup scripts
-- `postman/` – API request collection
-- `docs/` – setup and architecture documentation
+- Four business microservices with separate MySQL databases.
+- Eureka service discovery, API Gateway routing and OpenFeign inter-service calls.
+- Resilience4j circuit breakers wrap Order Service calls to User Service and Product Service. Configured thresholds are in the Order Service application.properties. Failed or open-circuit downstream calls cause order placement to return HTTP 503.
+- After an order is saved, Order Service publishes an OrderPlacedEvent to the durable RabbitMQ exchange shopping.order.events. Payment Service consumes it asynchronously from payment.order-placed.queue.
+- Docker Compose starts MySQL, RabbitMQ and all six Spring Boot applications.
 
-## Database setup
+The order event is informational only; it does not initiate a payment. Payment remains a separate simulated API operation.
 
-Run `database/all-databases.sql` in MySQL, or let each service create its database using its JDBC URL. Set `DB_USERNAME` and `DB_PASSWORD` in the local terminal/environment. Do not commit real credentials.
+## Run with Docker Compose
 
-## Run locally
+Create a local .env file with MYSQL_ROOT_PASSWORD=your-local-password, then run:
 
-Open each service folder in a separate terminal. Start in this order:
+    docker compose up --build -d
+    docker compose ps
 
-1. MySQL Server
-2. `discovery-server`: `mvn spring-boot:run`
-3. `product-service`: `mvn spring-boot:run`
-4. `user-service`: `mvn spring-boot:run`
-5. `order-service`: `mvn spring-boot:run`
-6. `payment-service`: `mvn spring-boot:run`
-7. `api-gateway`: `mvn spring-boot:run`
+Open API Gateway at http://localhost:8080, Eureka at http://localhost:8761 and RabbitMQ Management at http://localhost:15672 (demo defaults guest/guest).
 
-For every service using MySQL, set `DB_PASSWORD` in that terminal before starting it. Each application has its own `application.properties`.
+Stop with docker compose down. Do not commit local credentials.
 
-Eureka dashboard: http://localhost:8761  
-Gateway product endpoint: http://localhost:8080/api/products
+## Documentation
 
-## REST endpoints
+See docs/setup.md for setup and demo steps, docs/architecture.md for the service/event design, and docs/testing-report.md for verification boundaries.
 
-- Products: `/api/products` (GET, POST), `/api/products/{id}` (GET, PUT, DELETE)
-- Users: `/api/users` (GET, POST), `/api/users/{id}` (GET, PUT, DELETE)
-- Orders: `/api/orders` (GET, POST), `/api/orders/{id}` (GET), `/api/orders/user/{userId}` (GET), `/api/orders/{id}/status?value=SHIPPED` (PUT)
-- Payments: `/api/payments` (GET, POST), `/api/payments/{id}` (GET), `/api/payments/order/{orderId}` (GET)
+## Demo limitations
 
-Payment is a simulated success response only. This is an academic demo, not a real payment integration. User password handling is also simplified for demonstration and must be replaced with secure password hashing and authentication before real use.
-
-## Testing report
-
-See [docs/testing-report.md](docs/testing-report.md) for the observed API checks, automated test results, evidence location, and verification boundaries.
-
-## Verification status (26 Dec 2026)
-
-- All six applications were built successfully with Java 21 and started locally.
-- Eureka showed the API Gateway plus Product, User, Order, and Payment services registered.
-- The four API Gateway GET endpoints returned successful responses.
-- Product creation through the gateway succeeded, and the created product was retrieved afterward.
-- User registration through the gateway succeeded, and the user list returned the created user.
-- Order placement through the gateway succeeded with status `PLACED`; the order list returned the created order.
-- Simulated payment through the gateway succeeded with status `SUCCESS`; payment lookup by order ID returned the payment record.
-- GitHub Actions run 51942826981 successfully validated Docker Compose, built all six application images, started the services in CI, and ran the Postman collection with Newman successfully on 26 December 2026.
-- This CI result does not establish that Docker Compose was run locally on the user's machine.
-
+Payment is simulated; no real provider is connected. The event received by Payment Service is informational. User password handling is simplified and is not suitable for production. Order Service checks available quantity but does not reserve or decrement stock. A transactional outbox and dedicated circuit-breaker fault-injection test are not included.
